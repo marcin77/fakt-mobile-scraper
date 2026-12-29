@@ -1,11 +1,26 @@
 #!/bin/bash
+# Uruchamiaj: ./install.sh   (albo: bash install.sh)
 set -e
+
+# Gdy ktoś uruchomi przez `sh install.sh` — przełącz na bash
+if [ -z "${BASH_VERSION:-}" ]; then
+    exec bash "$0" "$@"
+fi
 
 echo "📦 Instalacja Fakt Mobile Scraper"
 echo "══════════════════════════════════"
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$SCRIPT_DIR"
+
+# ── Kontrola: czy to katalog repozytorium? ──
+if [ ! -f scraper.py ] || [ ! -f config.example.py ]; then
+    echo "❌ Nie widzę plików projektu (scraper.py, config.example.py)."
+    echo "   Uruchom instalator w katalogu repozytorium:"
+    echo "     git clone https://github.com/marcin77/fakt-mobile-scraper.git"
+    echo "     cd fakt-mobile-scraper && ./install.sh"
+    exit 1
+fi
 
 # ── Zależności ──
 PYTHON="$(command -v python3)"

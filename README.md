@@ -14,24 +14,63 @@ Kody dotyczą darmowych pakietów:
 ## Szybki start
 
 ```bash
-git clone https://github.com/USER/fakt-mobile-scraper.git
+git clone https://github.com/marcin77/fakt-mobile-scraper.git
 cd fakt-mobile-scraper
 chmod +x install.sh
 ./install.sh
 ```
 
-Instalator zainstaluje zależności (w razie potrzeby w `venv/`), uruchomi
-**konfigurator** (token + odbiorcy), zapyta **co ile godzin sprawdzać** i — jeśli
-chcesz — włączy automatyczne sprawdzanie (cron).
+`install.sh` **nie klonuje** repozytorium — trzeba je najpierw pobrać powyższym
+poleceniem. Skrypt instaluje zależności (w razie potrzeby w `venv/`), uruchamia
+**konfigurator** (token + odbiorcy), pyta **co ile godzin sprawdzać** i — jeśli
+chcesz — włącza automatyczne sprawdzanie (cron).
 
 Odinstalowanie: `./uninstall.sh` (usuwa crona, pyta o dane).
+
+### „Username for 'https://github.com'” przy klonowaniu
+
+Repo jest **publiczne**, więc do klonowania nie trzeba się logować. Jeśli git
+pyta o `Username`, prawie zawsze oznacza to **zły adres** — najczęściej z
+placeholderem `USER` skopiowanym z dokumentacji:
+
+```bash
+git clone https://github.com/USER/fakt-mobile-scraper.git   # ❌ nie istnieje → git pyta o login
+git clone https://github.com/marcin77/fakt-mobile-scraper.git   # ✅
+```
+
+GitHub odpowiada wtedy `401` (brak autoryzacji zamiast `404`), więc git prosi o
+dane logowania — to nie znaczy, że repo jest prywatne.
+
+Gdybyś klonował **własny fork jako prywatny**, wtedy potrzebne jest logowanie
+(token jako hasło lub SSH):
+
+Najprościej przez `gh` (logowanie przez przeglądarkę, bez wpisywania tokenu):
+
+```bash
+gh auth login                     # GitHub.com → HTTPS → Login with a web browser
+gh repo clone marcin77/fakt-mobile-scraper
+```
+
+Alternatywy:
+
+```bash
+# SSH (wymaga klucza dodanego do GitHub: Settings → SSH and GPG keys)
+git clone git@github.com:marcin77/fakt-mobile-scraper.git
+
+# HTTPS z tokenem (scope "repo") — token podajesz jako hasło
+git clone https://github.com/marcin77/fakt-mobile-scraper.git
+git config --global credential.helper store   # zapamięta dane na przyszłość
+```
+
+⚠️ Tokenu nie wklejaj do czatu, zgłoszeń ani do plików w repo.
 
 ## Ręczna instalacja
 
 ```bash
-pip3 install -r requirements.txt
+pip3 install -r requirements.txt      # jeśli pip odmówi (PEP 668):
+                                     # python3 -m venv venv && ./venv/bin/pip install -r requirements.txt
 cp config.example.py config.py
-python3 configure.py   # konfigurator (token + odbiorcy)
+python3 configure.py   # konfigurator (token + odbiorcy) — albo ./venv/bin/python configure.py
 ```
 
 ## Konfiguracja Telegram
@@ -157,13 +196,14 @@ crontab -e
 ```
 
 ```cron
-0 * * * * cd /root/fakt && /usr/bin/python3 scraper.py --cron >> /root/fakt/cron.log 2>&1
+0 * * * * cd /home/user/fakt-mobile-scraper && /usr/bin/python3 scraper.py --cron >> /home/user/fakt-mobile-scraper/cron.log 2>&1
 ```
 
 Cron chodzi co godzinę celowo — decyzję „czy już sprawdzać” podejmuje
 `scraper.py --cron` na podstawie `CHECK_INTERVAL_HOURS`, więc interwał możesz
-zmieniać bez ruszania crontaba. Uwaga: cron nie ma dostępu do `venv`, jeśli nie
-podasz pełnej ścieżki — konfigurator robi to automatycznie.
+zmieniać bez ruszania crontaba. Uwaga: jeśli korzystasz z `venv/`, w cronie musi
+być pełna ścieżka do interpretera (`/sciezka/do/venv/bin/python`) — `configure.py
+--enable` wpisuje ją automatycznie.
 
 ### Jak działa
 
