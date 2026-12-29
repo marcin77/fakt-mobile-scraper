@@ -27,42 +27,6 @@ chcesz — włącza automatyczne sprawdzanie (cron).
 
 Odinstalowanie: `./uninstall.sh` (usuwa crona, pyta o dane).
 
-### „Username for 'https://github.com'” przy klonowaniu
-
-Repo jest **publiczne**, więc do klonowania nie trzeba się logować. Jeśli git
-pyta o `Username`, prawie zawsze oznacza to **zły adres** — najczęściej z
-placeholderem `USER` skopiowanym z dokumentacji:
-
-```bash
-git clone https://github.com/USER/fakt-mobile-scraper.git   # ❌ nie istnieje → git pyta o login
-git clone https://github.com/marcin77/fakt-mobile-scraper.git   # ✅
-```
-
-GitHub odpowiada wtedy `401` (brak autoryzacji zamiast `404`), więc git prosi o
-dane logowania — to nie znaczy, że repo jest prywatne.
-
-Gdybyś klonował **własny fork jako prywatny**, wtedy potrzebne jest logowanie
-(token jako hasło lub SSH):
-
-Najprościej przez `gh` (logowanie przez przeglądarkę, bez wpisywania tokenu):
-
-```bash
-gh auth login                     # GitHub.com → HTTPS → Login with a web browser
-gh repo clone marcin77/fakt-mobile-scraper
-```
-
-Alternatywy:
-
-```bash
-# SSH (wymaga klucza dodanego do GitHub: Settings → SSH and GPG keys)
-git clone git@github.com:marcin77/fakt-mobile-scraper.git
-
-# HTTPS z tokenem (scope "repo") — token podajesz jako hasło
-git clone https://github.com/marcin77/fakt-mobile-scraper.git
-git config --global credential.helper store   # zapamięta dane na przyszłość
-```
-
-⚠️ Tokenu nie wklejaj do czatu, zgłoszeń ani do plików w repo.
 
 ## Ręczna instalacja
 
